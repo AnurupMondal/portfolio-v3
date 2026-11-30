@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, MapPin, Users, Award, Github, Linkedin, Instagram, Mail, BadgeCheck, GraduationCap } from 'lucide-react';
+import { ArrowRight, Sun, Moon, Users, Award, Github, Linkedin, Instagram, Mail, BadgeCheck, GraduationCap } from 'lucide-react';
 import portfolioData from '../data/portfolioData.json';
 
 type LeadershipItem = (typeof portfolioData.leadership)[number];
@@ -99,7 +99,7 @@ const Hero: React.FC = () => {
                                 {personalInfo.bio}
                             </p>
                             <div className="flex flex-wrap gap-3 mt-8">
-                                <InfoBadge icon={<MapPin size={16} />} text={personalInfo.location} />
+                                <LocalTimeBadge location={personalInfo.location} />
                                 <InfoBadge icon={<GraduationCap size={16} />} text="B.Tech CSE, NIT Rourkela" />
                             </div>
                         </motion.div>
@@ -162,6 +162,29 @@ const InfoBadge = ({ icon, text }: { icon: React.ReactNode; text: string }) => (
         <span>{text}</span>
     </div>
 );
+
+const istTime = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
+const istHour = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Kolkata' });
+
+// Live clock for Bengaluru so visitors in other time zones know when to expect a reply
+const LocalTimeBadge = ({ location }: { location: string }) => {
+    const [now, setNow] = useState(() => new Date());
+
+    useEffect(() => {
+        const timer = setInterval(() => setNow(new Date()), 30_000);
+        return () => clearInterval(timer);
+    }, []);
+
+    const hour = Number(istHour.format(now));
+    const isDaytime = hour >= 7 && hour < 22;
+
+    return (
+        <InfoBadge
+            icon={isDaytime ? <Sun size={16} /> : <Moon size={16} />}
+            text={`${location} · ${istTime.format(now)} IST`}
+        />
+    );
+};
 
 const LeadershipCard = ({ item }: { item: LeadershipItem }) => (
     <div className="p-6 bg-white/60 dark:bg-black/40 rounded-2xl border border-gray-200 dark:border-white/10">
