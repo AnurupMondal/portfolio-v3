@@ -36,6 +36,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook lives with its provider
 export const useTheme = () => {
     const ctx = useContext(ThemeContext);
     if (!ctx) throw new Error("useTheme must be used inside ThemeProvider");
