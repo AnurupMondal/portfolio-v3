@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, ChevronRight, Star, Zap, Target, Swords, Car, MonitorPlay } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import gamerVideosData from '../data/gamerVideos.json';
 import LaptopVideoPlayer, { type Video } from '../components/LaptopVideoPlayer';
 import gamingBg from '../assets/gaming-bg.png';
@@ -84,14 +84,14 @@ const fetchVideoMetadata = async (videoId: string): Promise<{ title: string; upl
             title: data.title || 'Untitled Video',
             uploadDate: new Date().toISOString().split('T')[0],
         };
-    } catch (error) {
+    } catch {
         return null;
     }
 };
 
 const GamerPage = () => {
+    useDocumentTitle('Gamer Vault · Anurup Mondal');
     const [videos, setVideos] = useState<Video[]>([]);
-    const [filteredVideos, setFilteredVideos] = useState<Video[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [selectedGame, setSelectedGame] = useState<string | null>(null);
 
@@ -118,29 +118,20 @@ const GamerPage = () => {
                 })
             );
             setVideos(videosWithMetadata);
-            setFilteredVideos(videosWithMetadata);
             setIsLoading(false);
         };
         loadVideos();
     }, []);
 
-    useEffect(() => {
-        if (selectedGame) {
-            // Filter videos loosely based on game name (case insensitive)
-            const filtered = videos.filter(v => v.game?.toLowerCase().includes(selectedGame.replace(/-/g, ' ').split(' ')[0].toLowerCase()));
-            setFilteredVideos(filtered.length > 0 ? filtered : videos); // Fallback to all if none found
-        } else {
-            setFilteredVideos(videos);
-        }
+    const filteredVideos = useMemo(() => {
+        if (!selectedGame) return videos;
+        // Filter videos loosely based on game name (case insensitive)
+        const filtered = videos.filter(v => v.game?.toLowerCase().includes(selectedGame.replace(/-/g, ' ').split(' ')[0].toLowerCase()));
+        return filtered.length > 0 ? filtered : videos; // Fallback to all if none found
     }, [selectedGame, videos]);
 
     return (
         <>
-            <Helmet>
-                <title>Gamer Vault | Next-Gen Archive</title>
-                <meta name="description" content="Futuristic gaming portfolio featuring Valorant, Marvel Rivals, and more." />
-            </Helmet>
-
             <div className="min-h-screen bg-[#050505] text-white relative overflow-x-hidden font-sans selection:bg-purple-500/30">
 
                 {/* Background Image with Overlay */}
@@ -203,10 +194,19 @@ const GamerPage = () => {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: index * 0.1 }}
                                 onClick={() => setSelectedGame(selectedGame === game.id ? null : game.id)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        setSelectedGame(selectedGame === game.id ? null : game.id);
+                                    }
+                                }}
+                                role="button"
+                                tabIndex={0}
+                                aria-pressed={selectedGame === game.id}
                                 className={`group relative h-64 rounded-3xl overflow-hidden cursor-pointer border border-white/5 transition-all duration-500 ${selectedGame === game.id ? 'ring-2 ring-offset-2 ring-offset-black' : 'hover:scale-[1.02]'}`}
                                 style={{
                                     '--game-color': game.color
-                                } as any}
+                                } as React.CSSProperties}
                             >
                                 {/* Card Background Gradient */}
                                 <div className={`absolute inset-0 bg-gradient-to-br ${game.gradient} opacity-20 group-hover:opacity-40 transition-opacity duration-500`} />

@@ -6,6 +6,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useScrollSpy } from "../hooks/useScrollSpy";
 import portfolioData from "../data/portfolioData.json";
 
+const navLinks = [
+  { name: "Home", path: "/", id: "home" },
+  { name: "Experience", path: "/#experience", id: "experience" },
+  { name: "Projects", path: "/#projects", id: "projects" },
+  { name: "Skills", path: "/#skills", id: "skills" },
+  { name: "Resume", path: "/#resume", id: "resume" },
+  { name: "Contact", path: "/#contact", id: "contact" },
+];
+const navIds = navLinks.map((link) => link.id);
+const noIds: string[] = [];
+
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -13,21 +24,9 @@ const Navbar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const navLinks = [
-    { name: "Home", path: "/", id: "home" },
-    { name: "Skills", path: "/#skills", id: "skills" },
-    { name: "Experience", path: "/#experience", id: "experience" },
-    { name: "Projects", path: "/#projects", id: "projects" },
-    { name: "Resume", path: "/#resume", id: "resume" },
-    { name: "Contact", path: "/#contact", id: "contact" },
-  ];
-
   // Only use scroll spy on the home page
-  const isOnHomePage = location.pathname === "/" || location.pathname === "/portfolio-v3" || location.pathname === "/portfolio-v3/";
-  const activeId = useScrollSpy(
-    isOnHomePage ? navLinks.map((link) => link.id) : [],
-    100
-  );
+  const isOnHomePage = location.pathname === "/";
+  const activeId = useScrollSpy(isOnHomePage ? navIds : noIds, 100);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -45,10 +44,7 @@ const Navbar: React.FC = () => {
     e.preventDefault();
     setIsOpen(false);
 
-    // Check if we're on the resume page
-    const isOnResumePage = location.pathname.includes('/resume');
-
-    if (isOnResumePage || !isOnHomePage) {
+    if (!isOnHomePage) {
       // Navigate to home first, then scroll
       navigate("/");
       setTimeout(() => {
@@ -83,9 +79,9 @@ const Navbar: React.FC = () => {
           <Link
             to="/"
             onClick={(e) => handleLinkClick(e, "/", "home")}
-            className="text-2xl font-bold font-heading text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary cursor-pointer"
+            className="text-xl font-bold font-heading text-foreground dark:text-white hover:text-primary transition-colors"
           >
-            Portfolio
+            Anurup Mondal
           </Link>
 
           {/* Desktop Menu */}
@@ -114,13 +110,14 @@ const Navbar: React.FC = () => {
               <button
                 onClick={toggleTheme}
                 className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-gray-600 dark:text-gray-300 hover:text-primary"
-                aria-label="Toggle Theme"
+                aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
               >
                 {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
               </button>
               <a
                 href={portfolioData.personalInfo.github}
                 target="_blank"
+                aria-label="GitHub"
                 rel="noopener noreferrer"
                 className="text-gray-600 dark:text-gray-300 hover:text-primary transition-colors"
               >
@@ -129,6 +126,7 @@ const Navbar: React.FC = () => {
               <a
                 href={portfolioData.personalInfo.linkedin}
                 target="_blank"
+                aria-label="LinkedIn"
                 rel="noopener noreferrer"
                 className="text-gray-600 dark:text-gray-300 hover:text-primary transition-colors"
               >
@@ -142,12 +140,16 @@ const Navbar: React.FC = () => {
             <button
               onClick={toggleTheme}
               className="p-2 mr-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-foreground dark:text-gray-300"
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
             >
               {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
             </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="text-foreground dark:text-gray-300 hover:text-primary dark:hover:text-white p-2"
+              aria-label={isOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isOpen}
+              aria-controls="mobile-menu"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -162,6 +164,7 @@ const Navbar: React.FC = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
+            id="mobile-menu"
             className="md:hidden bg-white/95 dark:bg-background/95 backdrop-blur-xl border-b border-gray-200 dark:border-white/10 overflow-hidden"
           >
             <div className="px-4 pt-2 pb-6 space-y-2">
@@ -182,6 +185,7 @@ const Navbar: React.FC = () => {
                 <a
                   href={portfolioData.personalInfo.github}
                   target="_blank"
+                  aria-label="GitHub"
                   rel="noopener noreferrer"
                   className="text-foreground dark:text-gray-300 hover:text-primary"
                 >
@@ -190,6 +194,7 @@ const Navbar: React.FC = () => {
                 <a
                   href={portfolioData.personalInfo.linkedin}
                   target="_blank"
+                  aria-label="LinkedIn"
                   rel="noopener noreferrer"
                   className="text-foreground dark:text-gray-300 hover:text-primary"
                 >

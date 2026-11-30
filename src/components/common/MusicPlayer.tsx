@@ -4,25 +4,17 @@ import { ExternalLink, Minimize2 } from 'lucide-react';
 import { FaSpotify } from 'react-icons/fa';
 import portfolioData from '../../data/portfolioData.json';
 
+const getSpotifyEmbedUrl = (url: string) =>
+    url.includes('/embed/') ? url : url.replace('open.spotify.com/', 'open.spotify.com/embed/');
+
 const MusicPlayer: React.FC = () => {
-    const musicConfig = (portfolioData as any).music;
-
-    if (!musicConfig || !musicConfig.enabled) return null;
-
     const [isExpanded, setIsExpanded] = useState(false);
+    const { enabled, musicUrl: spotifyUrl } = portfolioData.music;
 
-    // Determine URL
-    const spotifyUrl = musicConfig.musicUrl || musicConfig.audioUrl;
-    if (!spotifyUrl) return null;
-
-    const getSpotifyEmbedUrl = (url: string) => {
-        if (!url) return '';
-        if (url.includes('/embed/')) return url;
-        return url.replace('open.spotify.com/', 'open.spotify.com/embed/');
-    };
+    if (!enabled || !spotifyUrl) return null;
 
     return (
-        <div className="fixed bottom-6 left-6 z-50 flex flex-col items-start gap-2 font-sans">
+        <div className="fixed bottom-6 left-6 z-50 hidden md:flex flex-col items-start gap-2 font-sans">
             <AnimatePresence>
                 {isExpanded && (
                     <motion.div
@@ -34,13 +26,14 @@ const MusicPlayer: React.FC = () => {
                     >
                         <div className="bg-black/60 backdrop-blur-xl border border-white/10 p-3 rounded-3xl shadow-2xl w-80 sm:w-96 overflow-hidden relative group">
                             {/* Header / Controls */}
-                            <div className="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2 pointer-events-none group-hover:pointer-events-auto">
+                            <div className="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex gap-2">
                                 <a
                                     href={spotifyUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="p-2 bg-black/50 hover:bg-black/80 text-white rounded-full backdrop-blur-md transition-colors transform hover:scale-110"
                                     title="Open in Spotify"
+                                    aria-label="Open in Spotify"
                                 >
                                     <ExternalLink size={14} />
                                 </a>
@@ -48,6 +41,7 @@ const MusicPlayer: React.FC = () => {
                                     onClick={() => setIsExpanded(false)}
                                     className="p-2 bg-black/50 hover:bg-black/80 text-white rounded-full backdrop-blur-md transition-colors transform hover:scale-110"
                                     title="Minimize"
+                                    aria-label="Close player"
                                 >
                                     <Minimize2 size={14} />
                                 </button>
@@ -80,6 +74,7 @@ const MusicPlayer: React.FC = () => {
             <motion.button
                 layout
                 onClick={() => setIsExpanded(!isExpanded)}
+                aria-expanded={isExpanded}
                 whileHover={{ scale: 1.05, paddingRight: "1.25rem" }}
                 whileTap={{ scale: 0.95 }}
                 className={`flex items-center gap-3 p-1.5 ${isExpanded ? 'bg-[#1DB954] text-white' : 'bg-black/40 backdrop-blur-md border border-white/10 hover:bg-black/60'} rounded-full shadow-lg transition-all duration-300 group overflow-hidden max-w-[200px]`}

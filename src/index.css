@@ -93,12 +93,6 @@
     @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-primary-hover;
   }
 
-  /* Ensure content appears above cursor background */
-  .relative {
-    position: relative;
-    z-index: 1;
-  }
-
   .animate-marquee {
     animation: marquee var(--marquee-duration, 25s) linear infinite;
   }
@@ -110,6 +104,16 @@
   .hover-pause:hover .animate-marquee,
   .hover-pause:hover .animate-marquee-reverse {
     animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-marquee,
+    .animate-marquee-reverse,
+    .animate-bounce,
+    .animate-ping,
+    .animate-pulse-slow {
+      animation: none;
+    }
   }
 }
 
