@@ -16,6 +16,13 @@
   <meta property="og:description" content="Software engineer at Searce. Full-stack work with Node.js, React, TypeScript and AWS/GCP." />
   <meta property="og:image" content="https://github.com/AnurupMondal.png" />
   <meta name="twitter:card" content="summary" />
+  <script>
+    // Apply the saved/system theme before first paint so dark mode doesn't flash light (mirrors ThemeContext)
+    try {
+      var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.classList.add(t);
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Outfit:wght@500..800&display=swap" rel="stylesheet" />
