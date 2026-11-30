@@ -12,6 +12,7 @@ import Layout from "./layout/Layout";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import ScrollToTop from "./components/common/ScrollToTop";
+import CursorBackground from "./components/common/CursorBackground";
 import SecretCodeIndicator from "./components/common/SecretCodeIndicator";
 import { useSecretCode } from "./hooks/useSecretCode";
 
@@ -59,6 +60,7 @@ function App() {
   return (
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
+        <CursorBackground />
         <Router basename="/portfolio-v3">
           <RedirectHandler />
           <SecretCodeHandler />
