@@ -78,7 +78,7 @@ Videos are stored in `src/data/gamerVideos.json`. **Video titles and upload date
 
 ### Files Modified
 - `src/App.tsx` - Added `/gamer` route and secret code handler
-- `src/main.tsx` - Added HelmetProvider for SEO
+- `src/hooks/useDocumentTitle.ts` - Sets the page title
 
 ### Dependencies Used
 - `framer-motion` - Animations

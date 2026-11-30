@@ -1,6 +1,8 @@
 # 🚀 Modern Portfolio Website
 
-A stunning, fully responsive portfolio website built with React, TypeScript, and modern web technologies. Features smooth animations, dark mode support, and a beautiful glassmorphism design.
+Personal portfolio of Anurup Mondal, built with React, TypeScript, Vite and Tailwind CSS.
+
+**Live:** https://anurupmondal.github.io/portfolio-v3/
 
 ![Portfolio Preview](https://img.shields.io/badge/React-19.2.0-61DAFB?style=for-the-badge&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
@@ -10,34 +12,31 @@ A stunning, fully responsive portfolio website built with React, TypeScript, and
 ## Features
 
 ### 🎨 Design & UI
-- **Glassmorphism Design**: Modern glass-effect UI with backdrop blur
 - **Dark/Light Mode**: Seamless theme switching with system preference detection
-- **Smooth Animations**: Powered by Framer Motion for fluid transitions
+- **Animations**: Framer Motion, turned off when the OS asks for reduced motion
 - **Responsive Layout**: Mobile-first design that works on all devices
 - **Interactive Elements**: Hover effects, micro-animations, and scroll-based animations
 
 ### Sections
-- **Hero Section**: Dynamic introduction with GitHub profile integration
+- **Hero Section**: Introduction, current role and certification
 - **About Me**: Personal bio with leadership and service highlights
+- **Experience**: Vertical timeline, most recent first
+- **Projects**: Hand-picked projects from `portfolioData.json`
 - **Tech Stack**: Infinite scrolling marquee with technology icons (pause on hover)
-- **Experience**: Horizontal timeline with alternating card layouts
-- **Projects**: GitHub repository showcase with pagination
 - **Certificates**: Display of professional certifications
 - **Contact Form**: Integrated with Web3Forms for email submissions
 
 ### Technical Features
 - **Type-Safe**: Built with TypeScript for robust code
-- **SEO Optimized**: React Helmet for meta tags and SEO
+- **SEO**: Title, description and social preview tags in `index.html`
 - **Form Validation**: React Hook Form for efficient form handling
 - **Icon Library**: Lucide React + React Icons for comprehensive icon coverage
 - **Scroll Spy**: Active navbar highlighting based on scroll position
-- **GitHub API Integration**: Real-time profile data fetching
-- **Visitor Counter**: Track portfolio visits
 
 ## Quick Start
 
 ### Prerequisites
-- Node.js (v18 or higher)
+- Node.js 22 or newer
 - npm or yarn
 
 ### Installation
@@ -71,17 +70,7 @@ A stunning, fully responsive portfolio website built with React, TypeScript, and
 4. **Set up Web3Forms (for contact form)**
    
    - Get your free API key from [Web3Forms](https://web3forms.com)
-   - Update the access key in `src/components/Contact.tsx`:
-     ```typescript
-     formData.append("access_key", "YOUR_ACCESS_KEY_HERE");
-     ```
-
-5. **Configure GitHub integration**
-   
-   Update `src/config/github.ts`:
-   ```typescript
-   export const GITHUB_USERNAME = 'yourusername';
-   ```
+   - Update `WEB3FORMS_ACCESS_KEY` in `src/components/Contact.tsx`
 
 ### Development
 
@@ -174,10 +163,6 @@ Edit `src/index.css` to customize the color scheme:
 ### Icons & UI
 - **Lucide React 0.554** - Icon library
 - **React Icons 5.5** - Additional icons
-- **Chart.js 4.5** - Data visualization
-
-### SEO & Meta
-- **React Helmet Async 2.0** - Meta tag management
 
 ## Available Scripts
 

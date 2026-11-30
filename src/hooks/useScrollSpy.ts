@@ -5,10 +5,7 @@ export const useScrollSpy = (ids: string[], offset: number = 100) => {
 
     useEffect(() => {
         // If no IDs provided, don't track anything
-        if (ids.length === 0) {
-            setActiveId('');
-            return;
-        }
+        if (ids.length === 0) return;
 
         const handleScroll = () => {
             // If we're at the very top, always show home as active
@@ -70,5 +67,5 @@ export const useScrollSpy = (ids: string[], offset: number = 100) => {
         return () => window.removeEventListener('scroll', throttledScroll);
     }, [ids, offset]);
 
-    return activeId;
+    return ids.length === 0 ? '' : activeId;
 };

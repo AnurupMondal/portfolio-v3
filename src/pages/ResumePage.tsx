@@ -1,9 +1,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Download, Mail, Phone, MapPin, Github, Linkedin, ExternalLink, Globe } from 'lucide-react';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import resumeData from '../data/resumeData.json';
 
 const ResumePage: React.FC = () => {
+    useDocumentTitle('Resume · Anurup Mondal');
     const { header, education, links, skills, relevantCourses, experienceAndProjects, achievements, extraCurricular } = resumeData;
 
     const containerVariants = {
@@ -44,7 +46,7 @@ const ResumePage: React.FC = () => {
                         rel="noopener noreferrer"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary text-primary-foreground rounded-full font-medium shadow-lg hover:shadow-xl transition-all"
+                        className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-full font-medium shadow-lg hover:shadow-xl transition-all"
                     >
                         <Download size={18} />
                         Download PDF

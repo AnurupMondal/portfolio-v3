@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import {
@@ -10,20 +10,21 @@ import {
   Linkedin,
   Instagram,
 } from "lucide-react";
-// import emailjs from '@emailjs/browser';
+import { SiLeetcode } from "react-icons/si";
 import Section from "./common/Section";
-import VisitorCounter from "./common/VisitorCounter";
 import portfolioData from "../data/portfolioData.json";
 
-type FormData = {
+type ContactFormData = {
   name: string;
   email: string;
   message: string;
+  botcheck: boolean;
 };
+
+const WEB3FORMS_ACCESS_KEY = "ae44e3ef-a072-4983-a904-f6a73f5b7d25"; // public by design: Web3Forms keys only allow sending to the owner's inbox
 
 const Contact: React.FC = () => {
   const { contact } = portfolioData;
-  const form = useRef<HTMLFormElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "success" | "error"
@@ -35,16 +36,16 @@ const Contact: React.FC = () => {
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm<FormData>();
+  } = useForm<ContactFormData>();
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = async (data: ContactFormData) => {
     setIsSubmitting(true);
     setResultMessage("");
 
     try {
       const formData = new FormData();
       // Access Key - Required
-      formData.append("access_key", "ae44e3ef-a072-4983-a904-f6a73f5b7d25");
+      formData.append("access_key", WEB3FORMS_ACCESS_KEY);
 
       // Form Data
       formData.append("name", data.name);
@@ -60,10 +61,8 @@ const Contact: React.FC = () => {
       // Optional: From Name (shows in email)
       formData.append("from_name", "Portfolio Contact Form");
 
-      // Honeypot - Anti-spam protection
-      // If this field is filled by a bot, the submission will be ignored.
-      // We handle this via a hidden input in the JSX, but we can also check it here if we were doing manual validation.
-      // Web3Forms checks the 'botcheck' field automatically.
+      // Honeypot: Web3Forms drops submissions where botcheck is set
+      if (data.botcheck) formData.append("botcheck", "true");
 
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -74,8 +73,12 @@ const Contact: React.FC = () => {
 
       if (resData.success) {
         setSubmitStatus("success");
-        setResultMessage("Message sent successfully!");
+        setResultMessage("Message sent. I'll reply by email.");
         reset();
+        setTimeout(() => {
+          setSubmitStatus("idle");
+          setResultMessage("");
+        }, 5000);
       } else {
         setSubmitStatus("error");
         setResultMessage(
@@ -88,13 +91,6 @@ const Contact: React.FC = () => {
       setResultMessage("Failed to send message. Please check your connection.");
     } finally {
       setIsSubmitting(false);
-      // Clear success message after 5 seconds
-      setTimeout(() => {
-        if (submitStatus === "success") {
-          setSubmitStatus("idle");
-          setResultMessage("");
-        }
-      }, 5000);
     }
   };
 
@@ -119,6 +115,8 @@ const Contact: React.FC = () => {
         return <Linkedin size={24} />;
       case "Instagram":
         return <Instagram size={24} />;
+      case "LeetCode":
+        return <SiLeetcode size={24} />;
       default:
         return null;
     }
@@ -127,8 +125,8 @@ const Contact: React.FC = () => {
   return (
     <Section
       id="contact"
-      title="Get in Touch"
-      subtitle="Let's build something amazing together"
+      title="Contact"
+      subtitle="The quickest way to reach me is the form below or email."
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         {/* Contact Info */}
@@ -165,20 +163,20 @@ const Contact: React.FC = () => {
             <h4 className="text-lg font-medium text-foreground dark:text-white mb-4">
               Connect with me
             </h4>
-            <div className="flex space-x-4 mb-6">
+            <div className="flex space-x-4">
               {contact.socialLinks.map((link) => (
                 <a
                   key={link.id}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={link.name}
                   className="p-3 bg-white/60 dark:bg-white/5 rounded-full hover:bg-primary hover:text-white transition-all duration-300 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-white/5"
                 >
                   {getSocialIcon(link.name)}
                 </a>
               ))}
             </div>
-            <VisitorCounter />
           </div>
         </motion.div>
 
@@ -191,23 +189,16 @@ const Contact: React.FC = () => {
           className="bg-white/60 dark:bg-white/5 p-8 rounded-2xl border border-gray-200 dark:border-white/10 backdrop-blur-sm"
         >
           <form
-            ref={form}
+            noValidate
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
-            {/* Hidden Inputs for Web3Forms Configuration */}
-            <input
-              type="hidden"
-              name="access_key"
-              value="ae44e3ef-a072-4983-a904-f6a73f5b7d25"
-            />
-
             {/* Honeypot Spam Protection */}
             <input
               type="checkbox"
-              name="botcheck"
+              {...register("botcheck")}
               className="hidden"
-              aria-label="Bot check (leave empty)"
+              aria-hidden="true"
               tabIndex={-1}
             />
 
@@ -230,12 +221,16 @@ const Contact: React.FC = () => {
                 Name
               </label>
               <input
+                id="name"
+                autoComplete="name"
+                aria-invalid={errors.name ? true : undefined}
+                aria-describedby={errors.name ? "name-error" : undefined}
                 {...register("name", { required: "Name is required" })}
                 className="w-full bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-lg px-4 py-3 text-foreground dark:text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                 placeholder="Your name goes here"
               />
               {errors.name && (
-                <span className="text-red-500 text-xs mt-1">
+                <span id="name-error" className="text-red-500 text-xs mt-1">
                   {errors.name.message}
                 </span>
               )}
@@ -249,6 +244,11 @@ const Contact: React.FC = () => {
                 Email
               </label>
               <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                aria-invalid={errors.email ? true : undefined}
+                aria-describedby={errors.email ? "email-error" : undefined}
                 {...register("email", {
                   required: "Email is required",
                   pattern: {
@@ -260,7 +260,7 @@ const Contact: React.FC = () => {
                 placeholder="example@service.com"
               />
               {errors.email && (
-                <span className="text-red-500 text-xs mt-1">
+                <span id="email-error" className="text-red-500 text-xs mt-1">
                   {errors.email.message}
                 </span>
               )}
@@ -274,13 +274,16 @@ const Contact: React.FC = () => {
                 Message
               </label>
               <textarea
+                id="message"
+                aria-invalid={errors.message ? true : undefined}
+                aria-describedby={errors.message ? "message-error" : undefined}
                 {...register("message", { required: "Message is required" })}
                 rows={4}
                 className="w-full bg-white/50 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-lg px-4 py-3 text-foreground dark:text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none"
                 placeholder="Your message here..."
               />
               {errors.message && (
-                <span className="text-red-500 text-xs mt-1">
+                <span id="message-error" className="text-red-500 text-xs mt-1">
                   {errors.message.message}
                 </span>
               )}
@@ -289,10 +292,13 @@ const Contact: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-gradient-to-r from-primary to-secondary text-white font-bold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
-                <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true" />
+                  <span>Sending…</span>
+                </>
               ) : (
                 <>
                   <span>Send Message</span>
@@ -301,24 +307,12 @@ const Contact: React.FC = () => {
               )}
             </button>
 
-            {submitStatus === "success" && (
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-green-500 dark:text-green-400 text-center text-sm font-medium"
-              >
-                {resultMessage}
-              </motion.p>
-            )}
-            {submitStatus === "error" && (
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-red-500 dark:text-red-400 text-center text-sm font-medium"
-              >
-                {resultMessage}
-              </motion.p>
-            )}
+            <p
+              role="status"
+              className={`text-center text-sm font-medium min-h-5 ${submitStatus === "error" ? "text-red-600 dark:text-red-400" : "text-green-600 dark:text-green-400"}`}
+            >
+              {resultMessage}
+            </p>
           </form>
         </motion.div>
       </div>

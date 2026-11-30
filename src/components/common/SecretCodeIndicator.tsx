@@ -1,6 +1,8 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Gamepad2, Zap } from 'lucide-react';
 
+const particles = Array.from({ length: 6 }, () => ({ x: Math.random() * 100, y: Math.random() * 100 }));
+
 interface SecretCodeIndicatorProps {
     isVisible: boolean;
     message?: string;
@@ -36,13 +38,13 @@ const SecretCodeIndicator = ({
                     >
                         {/* Animated background particles */}
                         <div className="absolute inset-0 overflow-hidden rounded-lg">
-                            {[...Array(6)].map((_, i) => (
+                            {particles.map((p, i) => (
                                 <motion.div
                                     key={i}
                                     className="absolute w-1 h-1 bg-white rounded-full"
                                     initial={{
-                                        x: Math.random() * 100 + '%',
-                                        y: Math.random() * 100 + '%',
+                                        x: p.x + '%',
+                                        y: p.y + '%',
                                         opacity: 0,
                                     }}
                                     animate={{
