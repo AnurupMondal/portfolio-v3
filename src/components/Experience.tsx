@@ -15,6 +15,7 @@ const Experience: React.FC = () => {
 
     const [cardWidth, setCardWidth] = useState(500);
     const [centerOffset, setCenterOffset] = useState(0);
+    const [isMobile, setIsMobile] = useState(false);
 
     // Update dimensions on resize
     useLayoutEffect(() => {
@@ -24,32 +25,38 @@ const Experience: React.FC = () => {
             const width = window.innerWidth < 768 ? Math.round(window.innerWidth * 0.85) : 500;
             setCardWidth(width);
             setCenterOffset(window.innerWidth / 2 - width / 2);
+            setIsMobile(window.innerWidth < 768);
         };
         handleResize();
         window.addEventListener("resize", handleResize);
         return () => window.removeEventListener("resize", handleResize);
     }, []);
 
-    const totalDistance = (experience.length - 1) * cardWidth;
-
     const { scrollYProgress } = useScroll({
         target: targetRef,
         offset: ["start start", "end end"],
     });
 
-    // Base mapping
-    const rawX = useTransform(
-        scrollYProgress,
-        [0, 1],
-        [centerOffset, centerOffset - totalDistance]
-    );
+    // Base mapping. On phones only one card fits, so hold each card centred for
+    // most of its scroll segment and slide quickly between them instead of
+    // leaving cards half off-screen.
+    const rawX = useTransform(scrollYProgress, (progress) => {
+        const steps = experience.length - 1;
+        let position = progress * steps;
+        if (isMobile && position < steps) {
+            const index = Math.floor(position);
+            const t = Math.min(1, Math.max(0, (position - index - 0.3) / 0.4));
+            position = index + t * t * (3 - 2 * t);
+        }
+        return centerOffset - Math.min(position, steps) * cardWidth;
+    });
 
     // Detect scroll velocity
     const scrollVelocity = useVelocity(scrollYProgress);
 
     // Momentum / flick boost
     const boostedX = useTransform(
-        () => rawX.get() - scrollVelocity.get() * 300
+        () => rawX.get() - scrollVelocity.get() * (isMobile ? 0 : 300)
     );
 
     // 🚫 no bounce — inertia styled
