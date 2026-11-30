@@ -1,52 +1,32 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef } from 'react';
 
 /**
- * Custom hook to detect secret key sequences
- * @param targetSequence - Array of keys that need to be pressed in order
- * @param onSuccess - Callback function when sequence is completed
+ * Calls onSuccess when the keys in targetSequence are typed in order,
+ * ignoring keystrokes inside form fields so typing a message can't trigger it.
  */
-export const useSecretCode = (
-    targetSequence: string[],
-    onSuccess: () => void
-) => {
-    const [currentSequence, setCurrentSequence] = useState<string[]>([]);
-    const [isActivated, setIsActivated] = useState(false);
-
-    const resetSequence = useCallback(() => {
-        setCurrentSequence([]);
-    }, []);
+export const useSecretCode = (targetSequence: string[], onSuccess: () => void) => {
+    const code = targetSequence.join('').toLowerCase();
+    const onSuccessRef = useRef(onSuccess);
 
     useEffect(() => {
-        const handleKeyPress = (event: KeyboardEvent) => {
-            const key = event.key.toLowerCase();
+        onSuccessRef.current = onSuccess;
+    });
 
-            setCurrentSequence((prev) => {
-                const newSequence = [...prev, key];
+    useEffect(() => {
+        let typed = '';
+        const handleKeyDown = (event: KeyboardEvent) => {
+            const target = event.target as HTMLElement | null;
+            if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+            if (event.key.length !== 1) return;
 
-                // Keep only the last N keys where N is the target sequence length
-                const trimmedSequence = newSequence.slice(-targetSequence.length);
-
-                // Check if the sequence matches
-                const sequenceMatches = trimmedSequence.every(
-                    (k, i) => k === targetSequence[i]?.toLowerCase()
-                );
-
-                if (sequenceMatches && trimmedSequence.length === targetSequence.length) {
-                    setIsActivated(true);
-                    onSuccess();
-                    return [];
-                }
-
-                return trimmedSequence;
-            });
+            typed = (typed + event.key.toLowerCase()).slice(-code.length);
+            if (typed === code) {
+                typed = '';
+                onSuccessRef.current();
+            }
         };
 
-        window.addEventListener('keydown', handleKeyPress);
-
-        return () => {
-            window.removeEventListener('keydown', handleKeyPress);
-        };
-    }, [targetSequence, onSuccess]);
-
-    return { isActivated, resetSequence, currentSequence };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [code]);
 };

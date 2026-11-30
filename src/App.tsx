@@ -1,4 +1,3 @@
-// import React from 'react';
 import {
   BrowserRouter as Router,
   Routes,
@@ -6,36 +5,31 @@ import {
   useNavigate,
   useLocation,
 } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { ThemeProvider } from "./context/ThemeContext";
 import Layout from "./layout/Layout";
 import Home from "./pages/Home";
-import ResumePage from "./pages/ResumePage";
-import GamerPage from "./pages/GamerPage";
 import NotFound from "./pages/NotFound";
 import ScrollToTop from "./components/common/ScrollToTop";
-import CursorBackground from "./components/common/CursorBackground";
 import SecretCodeIndicator from "./components/common/SecretCodeIndicator";
 import { useSecretCode } from "./hooks/useSecretCode";
 
-// Component to handle 404.html redirects for GitHub Pages SPA
+const ResumePage = lazy(() => import("./pages/ResumePage"));
+const GamerPage = lazy(() => import("./pages/GamerPage"));
+
+// Restores deep links that public/404.html rewrote to "/?/path&query" (spa-github-pages)
 function RedirectHandler() {
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    // Check if we have a redirect query parameter (from 404.html)
-    const queryParams = new URLSearchParams(location.search);
-    const redirectPath = queryParams.get("/");
-
-    if (redirectPath) {
-      // Decode the path and navigate to it
-      const decodedPath = redirectPath
-        .replace(/~and~/g, "&")
-        .replace(/%26/g, "&");
-      navigate(decodedPath, { replace: true });
-    }
-  }, [location.search, navigate]);
+    if (!location.search.startsWith("?/")) return;
+    const [path, ...query] = location.search.slice(1).split("&");
+    const decode = (s: string) => s.replace(/~and~/g, "&");
+    const search = query.length ? `?${query.map(decode).join("&")}` : "";
+    navigate(decode(path) + search + location.hash, { replace: true });
+  }, [location.search, location.hash, navigate]);
 
   return null;
 }
@@ -64,22 +58,24 @@ function SecretCodeHandler() {
 function App() {
   return (
     <ThemeProvider>
-      <CursorBackground />
-      <Router basename="/portfolio-v3">
-        <RedirectHandler />
-        <SecretCodeHandler />
-        <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="resume" element={<ResumePage />} />
-            {/* Future routes: Projects, About, Contact */}
-            <Route path="*" element={<NotFound />} />
-          </Route>
-          {/* Secret Gamer page - outside Layout for full-screen experience */}
-          <Route path="/gamer" element={<GamerPage />} />
-        </Routes>
-      </Router>
+      <MotionConfig reducedMotion="user">
+        <Router basename="/portfolio-v3">
+          <RedirectHandler />
+          <SecretCodeHandler />
+          <ScrollToTop />
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path="/" element={<Layout />}>
+                <Route index element={<Home />} />
+                <Route path="resume" element={<ResumePage />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+              {/* Secret Gamer page - outside Layout for full-screen experience */}
+              <Route path="/gamer" element={<GamerPage />} />
+            </Routes>
+          </Suspense>
+        </Router>
+      </MotionConfig>
     </ThemeProvider>
   );
 }
