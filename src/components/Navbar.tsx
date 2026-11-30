@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, Sun, Moon, Github, Linkedin } from "lucide-react";
+import { Menu, X, Sun, Moon, Github, Linkedin, Search } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { useScrollSpy } from "../hooks/useScrollSpy";
 import portfolioData from "../data/portfolioData.json";
+import { openCommandPalette } from "../utils/commandPalette";
+
+const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
 
 const navLinks = [
   { name: "Home", path: "/", id: "home" },
@@ -108,6 +111,14 @@ const Navbar: React.FC = () => {
 
             <div className="flex items-center space-x-4 border-l border-white/10 pl-4">
               <button
+                onClick={openCommandPalette}
+                className="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-full border border-gray-200 dark:border-white/10 text-sm text-gray-600 dark:text-gray-300 hover:text-primary hover:border-primary/40 transition-colors"
+                aria-label={`Search the site (${shortcutLabel})`}
+              >
+                <Search size={16} aria-hidden="true" />
+                <kbd className="font-sans text-xs text-muted-foreground">{shortcutLabel}</kbd>
+              </button>
+              <button
                 onClick={toggleTheme}
                 className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-gray-600 dark:text-gray-300 hover:text-primary"
                 aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
@@ -137,6 +148,13 @@ const Navbar: React.FC = () => {
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center">
+            <button
+              onClick={openCommandPalette}
+              className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-foreground dark:text-gray-300"
+              aria-label="Search the site"
+            >
+              <Search size={20} />
+            </button>
             <button
               onClick={toggleTheme}
               className="p-2 mr-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-foreground dark:text-gray-300"

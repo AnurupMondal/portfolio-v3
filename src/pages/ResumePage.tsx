@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Download, Mail, Phone, MapPin, Github, Linkedin, ExternalLink, Globe } from 'lucide-react';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import resumeData from '../data/resumeData.json';
+import portfolioData from '../data/portfolioData.json';
 
 const ResumePage: React.FC = () => {
     useDocumentTitle('Resume · Anurup Mondal');
@@ -41,7 +42,7 @@ const ResumePage: React.FC = () => {
                         </p>
                     </div>
                     <motion.a
-                        href="https://drive.google.com/uc?export=download&id=1WxvNeaXtdzFSS3B2818SqjjQfCOYYEmq"
+                        href={portfolioData.personalInfo.resumePdf}
                         target="_blank"
                         rel="noopener noreferrer"
                         whileHover={{ scale: 1.05 }}

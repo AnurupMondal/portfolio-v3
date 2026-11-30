@@ -13,6 +13,7 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import ScrollToTop from "./components/common/ScrollToTop";
 import CursorBackground from "./components/common/CursorBackground";
+import CommandPalette from "./components/common/CommandPalette";
 import SecretCodeIndicator from "./components/common/SecretCodeIndicator";
 import { useSecretCode } from "./hooks/useSecretCode";
 
@@ -65,6 +66,7 @@ function App() {
           <RedirectHandler />
           <SecretCodeHandler />
           <ScrollToTop />
+          <CommandPalette />
           <Suspense fallback={null}>
             <Routes>
               <Route path="/" element={<Layout />}>
